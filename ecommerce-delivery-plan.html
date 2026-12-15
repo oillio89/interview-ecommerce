@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>90-Day Delivery Strategy: Checkout &amp; Order Flow</title>
+<meta name="description" content="A 90-day delivery plan for the e-commerce checkout and order flow enhancement: scope, roadmap with five gates, options, risks and management decisions.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&family=Montserrat:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #0e1e3f;
+    --navy-soft: #1c2f55;
+    --bg: #d6dce8;
+    --card: #ffffff;
+    --ink: #1a2438;
+    --muted: #4f5b70;
+    --chip: #c9d2e1;
+    --chip-soft: #e6eaf2;
+    --gold: #7a5b00;
+    --green: #2d7a57;
+    --slate: #2f5568;
+    --red: #a32020;
+    --radius: 12px;
+    --font-head: "Montserrat", "Segoe UI", system-ui, sans-serif;
+    --font-body: "Lato", "Segoe UI", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { color-scheme: light; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: 16px;
+    line-height: 1.4;
+  }
+  .page { max-width: 1480px; margin: 0 auto; padding: clamp(16px, 2.2vw, 32px); }
+  h1, h2, h3 { font-family: var(--font-head); margin: 0; }
+  h2 {
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+  p { margin: 0 0 8px; }
+  ul, ol { margin: 0; padding-left: 1.25em; }
+  li { margin-bottom: 4px; }
+
+  /* Header */
+  .top { display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+  .top h1 { font-size: clamp(1.5rem, 3.2vw, 2.4rem); line-height: 1.15; color: var(--navy); }
+  .top p { margin: 4px 0 0; font-size: 1.1rem; color: var(--muted); }
+  .badge { background: var(--navy); color: #fff; border-radius: var(--radius); padding: 12px 28px; text-align: center; }
+  .badge strong { display: block; font-family: var(--font-head); font-size: 1.7rem; line-height: 1.1; }
+  .badge span { font-size: 0.95rem; }
+
+  /* Grid */
+  .grid { display: grid; gap: 16px; grid-template-columns: repeat(12, 1fr); }
+  .card { background: var(--card); border-radius: var(--radius); padding: 18px 20px; box-shadow: 0 1px 3px rgba(14, 30, 63, 0.12); min-width: 0; }
+  .objective { grid-column: span 3; }
+  .workstreams { grid-column: span 6; }
+  .scope { grid-column: span 3; }
+  .roadmap { grid-column: span 12; }
+  .constraints { grid-column: span 4; }
+  .options { grid-column: span 4; }
+  .side { grid-column: span 4; display: grid; gap: 16px; align-content: start; }
+
+  /* Workstreams */
+  .flow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .stream { position: relative; display: grid; gap: 8px; align-content: start; }
+  .stream + .stream::before {
+    content: "\2192";
+    position: absolute; left: -14px; top: 10px;
+    transform: translateX(-50%);
+    color: var(--navy); font-weight: 700;
+  }
+  .stream h3 { background: var(--navy); color: #fff; border-radius: 8px; padding: 12px 8px; text-align: center; font-size: 0.95rem; }
+  .stream p { margin: 0; background: var(--chip); border-radius: 8px; padding: 10px 12px; text-align: center; font-size: 0.92rem; }
+  .stream p.dep { background: var(--chip-soft); }
+
+  /* Scope */
+  .tier { display: grid; grid-template-columns: 52px 1fr; gap: 8px; margin-bottom: 8px; }
+  .tier b { display: grid; place-items: center; border-radius: 8px; font-family: var(--font-head); font-size: 1.05rem; background: var(--chip); color: var(--navy); }
+  .tier span { border-radius: 8px; padding: 8px 12px; background: var(--chip-soft); font-size: 0.92rem; }
+  .tier.p0 b { background: var(--navy); color: #fff; }
+  .tier.p0 span { background: var(--navy); color: #fff; }
+  .tier.p1 span { background: var(--chip); }
+  .note { font-size: 0.9rem; color: var(--muted); font-style: italic; margin: 8px 0 0; }
+
+  /* Roadmap */
+  .phases { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+  .phases li { margin: 0; }
+  .phase-name { display: block; background: var(--navy); color: #fff; border-radius: 8px; padding: 14px 10px; text-align: center; font-family: var(--font-head); font-weight: 700; font-size: 1rem; }
+  .phases li:nth-child(4) .phase-name { background: var(--slate); }
+  .phases li:nth-child(5) .phase-name { background: var(--green); }
+  .phase-detail { display: block; margin: 8px 0 4px; font-size: 0.95rem; }
+  .gate { display: block; font-weight: 700; color: var(--gold); font-size: 0.95rem; }
+
+  /* Tables */
+  table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+  th { background: var(--navy); color: #fff; padding: 10px 8px; text-align: center; font-weight: 700; }
+  td { padding: 10px 8px; text-align: center; vertical-align: middle; }
+  td:first-child { text-align: left; }
+  .constraints th, .constraints td { text-align: left; vertical-align: top; }
+  .constraints td { background: var(--chip-soft); padding: 12px 14px; }
+  .constraints td:first-child { background: var(--chip); }
+  .options tbody tr:nth-child(1) td { background: var(--navy); color: #fff; }
+  .options tbody tr:nth-child(2) td { background: var(--chip); }
+  .options tbody tr:nth-child(3) td { background: var(--chip-soft); }
+  .options th:first-child { text-align: left; }
+  .t-ok { font-weight: 700; }
+  .options tbody tr:nth-child(2) .t-ok { color: var(--gold); }
+  .t-warn { font-weight: 700; color: var(--red); }
+  .rec { margin: 14px 0 0; }
+  .rec strong { display: block; font-family: var(--font-head); font-size: 0.95rem; color: var(--navy); }
+
+  /* Right column */
+  .risks ol { list-style: decimal; }
+  .decisions { background: var(--navy); color: #fff; }
+  .decisions h2 { color: #c9d2e1; }
+  .decisions ol { list-style: decimal; }
+
+  /* Tablet */
+  @media (max-width: 1100px) {
+    .objective { grid-column: span 6; }
+    .scope { grid-column: span 6; }
+    .workstreams { grid-column: span 12; }
+    .constraints, .options { grid-column: span 6; }
+    .side { grid-column: span 12; grid-template-columns: 1fr 1fr; }
+    .phases { grid-template-columns: repeat(3, 1fr); }
+  }
+  /* Phone */
+  @media (max-width: 700px) {
+    .objective, .scope, .constraints, .options, .side { grid-column: span 12; }
+    .side { grid-template-columns: 1fr; }
+    .flow { grid-template-columns: 1fr; }
+    .stream + .stream::before { content: "\2193"; left: 50%; top: -18px; }
+    .phases { grid-template-columns: 1fr; }
+    .card { overflow-x: auto; }
+  }
+  @media print {
+    @page { size: A4 landscape; margin: 10mm; }
+    body { background: #fff; font-size: 11px; }
+    .page { padding: 0; max-width: none; }
+    .card { box-shadow: none; border: 1px solid #c9d2e1; break-inside: avoid; }
+    .grid { gap: 8px; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+<main class="page">
+  <header class="top">
+    <div>
+      <h1>90-Day Delivery Strategy: Checkout &amp; Order Flow</h1>
+      <p>E-commerce Checkout &amp; Order Flow Enhancement</p>
+    </div>
+    <div class="badge"><strong>90 DAYS</strong><span>Target: MVP go-live</span></div>
+  </header>
+
+  <div class="grid">
+    <section class="card objective" aria-labelledby="h-objective">
+      <h2 id="h-objective">Objective</h2>
+      <p>Deliver a reliable end-to-end checkout and order journey across Mobile App and Web within 90 calendar days to support business growth.</p>
+      <p>Enabling customers to place orders with accurate inventory availability, successful payment processing, and confirmed order creation.</p>
+    </section>
+
+    <section class="card workstreams" aria-labelledby="h-work">
+      <h2 id="h-work">In-scope features and workstreams</h2>
+      <div class="flow">
+        <div class="stream"><h3>App &amp; Web Checkout</h3><p>Checkout journey and order submission</p><p class="dep">API Contracts &amp; Data Ownership</p></div>
+        <div class="stream"><h3>OMS</h3><p>Order creation, status handling and confirmation</p><p class="dep">OMS Idempotency &amp; Recovery</p></div>
+        <div class="stream"><h3>Cart / Payment</h3><p>Cart validation, payment processing and outcome handling</p><p class="dep">Payment Gateway / Status / Reconciliation</p></div>
+        <div class="stream"><h3>Inventory</h3><p>Stock availability check and validation</p><p class="dep">Inventory Reservation Semantics</p></div>
+      </div>
+    </section>
+
+    <section class="card scope" aria-labelledby="h-scope">
+      <h2 id="h-scope">Scope priority</h2>
+      <div class="tier p0"><b>P0</b><span>MVP: Mobile App/Web Checkout, OMS, Cart/Payment, Inventory, Stock, Failures</span></div>
+      <div class="tier p1"><b>P1</b><span>UX Improvements, Order Visibility, Operational Improvements</span></div>
+      <div class="tier p2"><b>P2</b><span>Later Release, Non-critical Enhancements</span></div>
+      <p class="note"><strong>Note:</strong> Priorities are proposed assumptions. Needs to be validated further with business/product.</p>
+    </section>
+
+    <section class="card roadmap" aria-labelledby="h-road">
+      <h2 id="h-road">High level timeline &amp; roadmap: 90 days, 5 phases, 5 gates</h2>
+      <ol class="phases">
+        <li><span class="phase-name">D1-14: Discover</span><span class="phase-detail">Scope, Architecture, Capacity Baseline</span><span class="gate">&#10022; D14: P0 Scope, Capacity Baseline</span></li>
+        <li><span class="phase-name">D15-30: Design</span><span class="phase-detail">API Contracts, Solution &amp; Readiness</span><span class="gate">&#10022; D30: Design / API Ready</span></li>
+        <li><span class="phase-name">D31-60: Build &amp; Integrate</span><span class="phase-detail">Parallel Build, Progressive Integration</span><span class="gate">&#10022; D60: P0 Feature Complete</span></li>
+        <li><span class="phase-name">D61-75: Validate</span><span class="phase-detail">SIT, E2E, UAT, Performance Test</span><span class="gate">&#10022; D75: UAT Sign-off</span></li>
+        <li><span class="phase-name">D76-90: Release</span><span class="phase-detail">Rollout, Monitoring, Hypercare</span><span class="gate">&#10022; D90: MVP Release (Go/No-go)</span></li>
+      </ol>
+    </section>
+
+    <section class="card constraints" aria-labelledby="h-con">
+      <h2 id="h-con">Constraints &amp; impact</h2>
+      <table>
+        <thead><tr><th scope="col">Constraint</th><th scope="col">Potential Impact</th></tr></thead>
+        <tbody><tr>
+          <td><ul><li>Limited tech team capacity</li><li>Limited vendor capacity</li><li>Unstable technical documentation</li><li>Budget increase not guaranteed</li></ul></td>
+          <td><ul><li>Delivery bottlenecks; competing priorities</li><li>Delayed deliverables and dependencies</li><li>Unclear requirements and integration rework</li><li>Limited ability to add resources</li></ul></td>
+        </tr></tbody>
+      </table>
+    </section>
+
+    <section class="card options" aria-labelledby="h-opt">
+      <h2 id="h-opt">Options and trade-offs</h2>
+      <table>
+        <thead><tr><th scope="col">Option</th><th scope="col">Time</th><th scope="col">Cost Level</th><th scope="col">Scope Size</th></tr></thead>
+        <tbody>
+          <tr><td>A. MVP First (P0)</td><td class="t-ok">90 days</td><td>Controlled</td><td>Smallest</td></tr>
+          <tr><td>B. Add Targeted Capacity</td><td class="t-ok">90 days</td><td>Highest</td><td>Broader</td></tr>
+          <tr><td>C. Keep Full Scope</td><td class="t-warn">Extends</td><td>High</td><td>Full</td></tr>
+        </tbody>
+      </table>
+      <p class="rec"><strong>Recommendation: A + Selective B</strong>Add capacity only for a proven critical-path bottleneck.</p>
+    </section>
+
+    <div class="side">
+      <section class="card risks" aria-labelledby="h-risk">
+        <h2 id="h-risk">Risks and controls</h2>
+        <ol>
+          <li>Unstable Docs/ Specs &rarr; Time-box Validation</li>
+          <li>Integration Failure &rarr; Early E2E tests</li>
+          <li>Scope creep &rarr; P0 Baseline/ Change Control</li>
+          <li>Vendor Slip &rarr; SOW Scorecard/ Weekly Update</li>
+          <li>Go-live &rarr; Readiness gate, Rollback</li>
+        </ol>
+      </section>
+      <section class="card decisions" aria-labelledby="h-dec">
+        <h2 id="h-dec">Management decisions required</h2>
+        <ol>
+          <li>Approve P0 (MVP), Defer P1/P2</li>
+          <li>Commit Named Internal/ Vendor Capacity</li>
+          <li>Agreed Target Contingency/ Escalation Threshold</li>
+          <li>Empower One Business Owner &amp; Fast Decisions</li>
+        </ol>
+      </section>
+    </div>
+  </div>
+</main>
+</body>
+</html>
